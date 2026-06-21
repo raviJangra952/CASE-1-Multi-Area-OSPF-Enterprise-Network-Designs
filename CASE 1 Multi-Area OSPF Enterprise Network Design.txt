@@ -1,0 +1,385 @@
+-------------------AREA 0-----------------------------
+
+-------------------ROUTER R1--------------------------
+
+conf t
+hostname Ravi
+
+--------------INTERFACE CONFIGURATION-----------------
+
+int fa0/0
+ip add 10.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa0/1
+ip add 20.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa1/0
+ip add 30.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa2/0
+ip add 40.0.0.1 255.0.0.0
+no shut
+exit
+
+------------ROUTING CONFIGURATION---------------------
+
+router ospf 100
+network 10.0.0.0 0.255.255.255 area 0 
+network 20.0.0.0 0.255.255.255 area 0 
+network 30.0.0.0 0.255.255.255 area 0 
+network 40.0.0.0 0.255.255.255 area 0 
+exit
+
+
+---------------AREA 1--------------------------------
+
+-----------------ROUTER 2----------------------------
+
+conf t
+hostname Ravi 
+
+---------------INTERFACE CONFIGURATION---------------
+
+int fa0/0
+ip add 70.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa0/1
+ip add 20.0.0.2 255.0.0.0
+no shut
+exit
+
+-------------------DHCP CONFIGURATION-----------------------
+
+ip dhcp pool ravi1
+network 70.0.0.0 255.0.0.0
+default-router 70.0.0.1 
+exit
+
+------------------ROUTING CONFIGURATION-------------
+
+router ospf 100
+network 70.0.0.0 0.255.255.255 area 1 
+network 20.0.0.0 0.255.255.255 area 0 
+exit
+
+--------------------TELNET CONFIGURATION------------
+
+enable password 123
+line vty 0 4
+password ravi1
+login
+exit
+exit
+
+-------------------LET'S VERIFY THE TELNET-------
+
+telnet 20.0.0.2
+
+Trying 20.0.0.2 ... Open
+
+
+User Access Verification
+
+Password: ravi1 
+Ravi>en
+Password: 123
+
+--------------------SSH CONFIGURATION----------------
+
+conf t
+ip domain name ravi1
+username ravi1 password ravi123
+crypto key generate rsa
+1028
+ip ssh version 2
+line vty 0 4
+login local
+transport input all
+exit
+exit
+
+---------------LET'S VERIFY THE SSH-----------
+
+ssh -l ravi1 20.0.0.2
+
+Password: ravi123
+
+Ravi>en
+Password: 123
+Ravi#
+
+---------------------PC3----------------------------
+
+ip dhcp 
+
+---------------------PC4----------------------------
+
+ip dhcp 
+
+------------------AREA 2----------------------------
+
+
+------------------ROUTER 3 CONFIGURATION------------
+
+conf t
+hostname Ravi 
+
+-------------------INTERFACE CONFIGURATION----------
+
+int fa0/0
+ip add 50.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa0/1
+ip add 10.0.0.2 255.0.0.0 
+no shut 
+exit
+
+--------------------DHCP CONFIGURATION---------------
+
+ip dhcp pool ravi2
+network 50.0.0.0 255.0.0.0
+default-router 50.0.0.1 
+exit
+
+-------------------ROUTING CONFIGURATION-------------
+
+router ospf 100
+network 50.0.0.0 0.255.255.255 area 2
+network 10.0.0.0 0.255.255.255 area 0
+exit
+
+--------------------TELNET CONFIGURATION------------
+
+enable password 234
+line vty 0 4
+password ravi2 
+login 
+exit
+
+--------------------SSH CONFIGURATION-----------------
+
+ip domain name ravi2
+username ravi2 password ravi234
+crypto key generate rsa
+1028
+ip ssh version 2
+line vty 0 4
+login local
+transport input all
+exit
+exit
+
+-------------------LET'S VERIFY THE TELNET----
+
+telnet 10.0.0.2
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER TELNET----
+
+telnet 20.0.0.2
+
+-----------------LET'S VERIFY THE SSH-----------
+
+ssh -l ravi2 10.0.0.2 
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER SSH----
+
+ssh -l ravi1 20.0.0.2
+
+-------------------PC2--------------------------
+
+ip dhcp 
+
+------------------PC1---------------------------
+
+ip dhcp 
+
+-------------------AREA 3---------------------------
+
+conf t 
+hostname Ravi 
+
+-------------------INTERFACE CONFIGURATION----------
+
+int fa0/0
+ip add 60.0.0.1 255.0.0.0
+no sh 
+exit
+
+int fa0/1 
+ip add 30.0.0.2 255.0.0.0
+no sh 
+exit
+
+
+--------------------DHCP CONFIGURATION---------------
+
+ip dhcp pool ravi3
+network 60.0.0.0 255.0.0.0
+default-router 60.0.0.1 
+exit
+
+-------------------ROUTING CONFIGURATION-------------
+
+router ospf 100
+network 60.0.0.0 0.255.255.255 area 3
+network 30.0.0.0 0.255.255.255 area 0
+exit
+
+--------------------TELNET CONFIGURATION------------
+
+enable password 345
+line vty 0 4
+password ravi3
+login 
+exit
+
+--------------------SSH CONFIGURATION-----------------
+
+ip domain name ravi3
+username ravi3 password ravi345
+crypto key generate rsa
+1028
+ip ssh version 2
+line vty 0 4
+login local
+transport input all
+exit
+exit
+
+-------------------LET'S VERIFY THE TELNET----
+
+telnet 30.0.0.2
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER TELNET----
+
+telnet 10.0.0.2
+telnet 20.0.0.2
+
+
+-----------------LET'S VERIFY THE SSH-----------
+
+ssh -l ravi3 30.0.0.2 
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER SSH----
+
+ssh -l ravi2 10.0.0.2 
+
+ssh -l ravi1 20.0.0.2
+
+-------------------PC5--------------------------
+
+ip dhcp 
+
+------------------PC6---------------------------
+
+ip dhcp 
+
+-------------------AREA 4---------------------------
+
+conf t 
+hostname Ravi 
+
+-------------------INTERFACE CONFIGURATION----------
+
+int fa0/0
+ip add 70.0.0.1 255.0.0.0
+no shut
+exit
+
+int fa0/1 
+ip add 40.0.0.2 255.0.0.0
+no shut
+exit
+
+--------------------DHCP CONFIGURATION---------------
+
+ip dhcp pool ravi4
+network 70.0.0.0 255.0.0.0
+default-router 70.0.0.1 
+exit
+
+-------------------ROUTING CONFIGURATION-------------
+
+router ospf 100
+network 70.0.0.0 0.255.255.255 area 4
+network 40.0.0.0 0.255.255.255 area 0
+exit
+
+--------------------TELNET CONFIGURATION------------
+
+enable password 456
+line vty 0 4
+password ravi4
+login 
+exit
+
+
+--------------------SSH CONFIGURATION-----------------
+
+ip domain name ravi4
+username ravi4 password ravi456
+crypto key generate rsa
+1028
+ip ssh version 2
+line vty 0 4
+login local
+transport input all
+exit
+exit
+
+-------------------LET'S VERIFY THE TELNET----
+
+telnet 40.0.0.2
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER TELNET----
+
+telnet 30.0.0.2
+telnet 10.0.0.2
+telnet 20.0.0.2
+
+-----------------LET'S VERIFY THE SSH-----------
+
+ssh -l ravi4 40.0.0.2 
+
+-----WE WILL ALSO VERIFY NEIGHBOUR ROUTER SSH----
+
+ssh -l ravi3 30.0.0.2 
+
+ssh -l ravi2 10.0.0.2 
+
+ssh -l ravi1 20.0.0.2
+
+-------------------PC7--------------------------
+
+ip dhcp 
+
+------------------PC8---------------------------
+
+ip dhcp 
+
+
+-----------------END---------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
